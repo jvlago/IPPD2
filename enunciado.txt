@@ -1,0 +1,98 @@
+Análise distribuída de registros de acesso com Hadoop e Spark
+Graduação em Ciência da Computação · Trabalho individual ou em grupos de 2 a 3 estudantes · Duração sugerida: 3 a 4 semanas
+1. Objetivo
+Implementar e avaliar consultas analíticas sobre registros sintéticos de acesso a um servidor web, empregando Hadoop MapReduce e Apache Spark no ambiente Docker disponibilizado para a disciplina. O foco é compreender o particionamento, o processamento paralelo, a agregação distribuída e os custos de execução de diferentes modelos de programação.
+
+Questão orientadora: como a escolha entre MapReduce e Spark afeta a expressividade da solução e o tempo de processamento de uma mesma operação sobre volumes crescentes de dados?
+2. Dados de entrada
+Os dados são arquivos CSV com cabeçalho e cinco campos:
+
+Campo	Descrição	Exemplo
+timestamp	Instante do acesso, em formato ISO 8601	2026-10-01T10:00:01
+ip	Endereço IP de origem	10.0.0.5
+recurso	Recurso solicitado	/index.html
+status	Código HTTP	200
+bytes	Quantidade de bytes transferidos	2048
+São fornecidos logs_exemplo.csv (100 registros), gerar_logs.py (gerador determinístico) e resultados_esperados.txt (validação da base pequena). O cabeçalho não deve ser contado como registro.
+
+Gerar bases experimentais
+python3 gerar_logs.py --registros 10000 --saida logs_10k.csv
+python3 gerar_logs.py --registros 1000000 --saida logs_1m.csv
+python3 gerar_logs.py --registros 10000000 --saida logs_10m.csv
+Os valores padrão do gerador incluem semente 42 e 500 IPs distintos. A distribuição de recursos e códigos HTTP é não uniforme. É permitido ajustar o número de IPs com --ips, desde que o ajuste seja registrado no relatório. Para comparações, utilizar a mesma base em ambos os frameworks.
+
+3. Consultas
+ID	Consulta	Hadoop	Spark
+Q1	Quantidade total de acessos	Obrigatória	Obrigatória
+Q2	Quantidade de acessos por IP	Obrigatória	Obrigatória
+Q3	Quantidade de acessos por status HTTP	Obrigatória	Obrigatória
+Q4	Soma dos bytes transferidos por recurso	Opcional	Obrigatória
+Q5	Dez recursos mais acessados	Opcional	Obrigatória
+Para Q5, ordenar por contagem decrescente; em caso de empate, por nome do recurso em ordem lexicográfica crescente. Caso existam menos de dez recursos, retornar todos os disponíveis. As contagens devem ser números inteiros. O arquivo fornecido contém sete recursos distintos.
+
+4. Etapas de execução
+Etapa A — Armazenamento no HDFS
+Gerar os arquivos, enviá-los ao HDFS e documentar os comandos utilizados. Exemplo, a adaptar à configuração do ambiente:
+
+hdfs dfs -mkdir -p /dados/logs
+hdfs dfs -put -f logs_exemplo.csv /dados/logs/
+hdfs dfs -ls /dados/logs
+Etapa B — Hadoop MapReduce
+Implementar Q1, Q2 e Q3 em Java usando a API MapReduce. Para Q2, o mapeador deve produzir pares (IP, 1) e o redutor deve somar as contagens por IP. É permitido utilizar um combinador quando a operação permitir.
+
+Etapa C — Apache Spark
+Implementar Q1 a Q5 em PySpark, utilizando DataFrames ou RDDs. Registrar a API escolhida e explicar brevemente as operações distribuídas empregadas. As consultas devem ler os dados do HDFS.
+
+Etapa D — Validação
+Executar todas as consultas aplicáveis sobre logs_exemplo.csv e confrontar os resultados com resultados_esperados.txt. A ordenação de Q2, Q3 e Q4 pode variar, mas os pares chave/valor devem coincidir.
+
+5. Experimentos de desempenho
+Medir o tempo de execução da consulta Q2 em Hadoop e Spark, utilizando bases de 10 mil, 1 milhão e 10 milhões de registros. Para cada combinação, realizar pelo menos três execuções e apresentar a mediana. Registrar se o tempo inclui inicialização do job ou sessão, leitura do HDFS e escrita do resultado; usar critério comparável para os dois frameworks.
+
+Como experimento adicional, variar o paralelismo disponível (por exemplo, 1, 2 e 4 núcleos ou tarefas, conforme a infraestrutura) e observar o comportamento. Distinguir paralelismo configurado de recursos físicos efetivamente disponíveis. Se o ambiente possuir apenas um nó, explicitar que o experimento avalia paralelismo local, e não escalabilidade entre máquinas.
+
+Framework	Registros	Execução 1 (s)	Execução 2 (s)	Execução 3 (s)	Mediana (s)
+Hadoop / Spark	10 mil	—	—	—	—
+Hadoop / Spark	1 milhão	—	—	—	—
+Hadoop / Spark	10 milhões	—	—	—	—
+A tabela apresenta o modelo de coleta; preencher uma linha por framework e volume. O tempo de geração dos dados não deve ser incluído nas medições.
+
+6. Organização, entrega e avaliação
+Organização dos grupos
+O trabalho poderá ser realizado individualmente ou em grupo de 2 a 3 estudantes. No caso de trabalho em grupo, todos os integrantes deverão participar da preparação da solução e comparecer à apresentação.
+
+Material a entregar
+A entrega consistirá em um único arquivo compactado, no formato .zip ou .tgz, contendo os materiais necessários à avaliação e reprodução da solução no ambiente Docker disponibilizado.
+
+Componente do arquivo	Conteúdo exigido
+Código-fonte	Implementações em Java/Hadoop MapReduce e PySpark, organizadas em diretórios identificáveis.
+Instruções	Arquivo README com os comandos necessários para compilar, executar e validar os programas no ambiente disponibilizado.
+Resultados experimentais	Tabelas de tempos, gráficos e descrição das configurações e dos procedimentos de medição.
+Relatório	Documento de até 4 páginas com abordagem, resultados, discussão e conclusões.
+Não incluir arquivos de dados grandes no pacote, salvo solicitação específica. Informar no README os comandos e parâmetros de geração dos dados sintéticos.
+
+Apresentação da solução
+A solução deverá ser apresentada ao professor em data e horário previamente agendados com o grupo. Todos os integrantes deverão estar presentes durante a apresentação. O professor escolherá, no momento da apresentação, qual integrante do grupo realizará a exposição e a demonstração da solução.
+
+A nota atribuída à apresentação realizada pelo estudante escolhido será a mesma para todos os integrantes do grupo. Uma segunda parcela da nota será atribuída à qualidade do material entregue no arquivo compactado.
+
+Composição da nota
+Parcela	Critérios de avaliação
+Apresentação	Domínio da solução, clareza das explicações, demonstração de funcionamento e capacidade de justificar as decisões técnicas. A nota do apresentador será aplicada a todos os integrantes do grupo.
+Material entregue	Correção e organização do código, reprodutibilidade, completude dos experimentos e qualidade do relatório.
+Os pesos relativos das duas parcelas serão informados pelo professor.
+
+7. Cronograma sugerido
+Semana	Atividade
+1	Geração de dados, HDFS e MapReduce
+2	Implementação em Spark e validação
+3	Experimentos de desempenho
+4	Análise, relatório, entrega do arquivo compactado e apresentação agendada
+8. Critérios de análise
+O relatório deverá discutir a correção dos resultados, a variação do tempo com o volume de dados, os efeitos do paralelismo, os custos fixos de execução e as diferenças de expressividade entre MapReduce e Spark. Não se deve assumir previamente que um framework será mais rápido em todos os cenários.
+
+Especificação didática · Processamento Paralelo e Distribuído · Projeto de graduação
+gerar_logs.py gerar_logs.py 29 outubro 2026, 15:58 PM
+logs_exemplo.csv logs_exemplo.csv 29 outubro 2026, 15:58 PM
+resultados_esperados.txt resultados_esperados.txt 29 outubro 2026, 15:58 PM
+
