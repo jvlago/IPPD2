@@ -1,9 +1,8 @@
-cat << 'EOF' > README.md
 # Análise Distribuída de Logs de Acesso — Hadoop MapReduce e Apache Spark
 
 Implementação distribuída das consultas analíticas (Q1 a Q5) sobre logs de acesso utilizando **Apache Hadoop MapReduce** (Java) e **Apache Spark** (PySpark), desenvolvida para a disciplina de Introdução ao Processamento Paralelo e Distribuído (IPPD).
 
-> **Observação:** No Hadoop MapReduce foram implementadas as consultas **Q1 a Q4** (sendo a Q5 opcional no escopo do trabalho). No Apache Spark foram implementadas todas as consultas (**Q1 a Q5**).
+> **Observação:** No Hadoop MapReduce foram implementadas as consultas **Q1 a Q4**. No Apache Spark foram implementadas todas as consultas (**Q1 a Q5**).
 
 ---
 
@@ -50,8 +49,6 @@ Implementação distribuída das consultas analíticas (Q1 a Q5) sobre logs de a
 Para compilar as classes Java do MapReduce e empacotar o arquivo `.jar` utilizado pelo Hadoop:
 
     bash scripts/02_compilar_hadoop.sh
-
-*(Os scripts em PySpark não exigem etapa prévia de compilação.)*
 
 ---
 
