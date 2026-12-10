@@ -1,0 +1,42 @@
+# Compilação Java / Hadoop MapReduce
+*.class
+*.jar
+build/
+bin/
+classes/
+target/
+
+# Python / PySpark
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+metastore_db/
+derby.log
+spark-warehouse/
+
+# Bases experimentais geradas e saídas locais de validação
+*.log
+*.tmp
+out_*.txt
+saida_validacao/
+resultados_experimentos/
+dados_gerados/
+logs_1*.csv
+logs_5*.csv
+logs_10*.csv
+
+# Arquivos compactados de entrega
+*.tar.gz
+*.tgz
+*.zip
+
+# Arquivos de sistema e IDEs
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.idea/
+.vscode/
+EOF
