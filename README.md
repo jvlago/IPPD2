@@ -94,4 +94,3 @@ Caso deseje consultar os diretórios ou arquivos de saída diretamente no HDFS a
 Para reunir os códigos-fonte, scripts e resultados em um único arquivo compactado:
 
     bash scripts/05_empacotar_entrega.sh
-EOF
